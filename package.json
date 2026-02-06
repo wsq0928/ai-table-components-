@@ -1,0 +1,25 @@
+{
+  "name": "cursor-check-tool",
+  "version": "1.0.0",
+  "description": "检查任务管理系统",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "^2.1.0",
+    "ai-table-components": "^1.0.1",
+    "axios": "^1.11.0",
+    "dayjs": "^1.11.19",
+    "element-plus": "^2.4.2",
+    "sortablejs": "^1.15.6",
+    "vue": "^3.3.4"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^4.4.0",
+    "sass": "^1.97.0",
+    "vite": "^4.5.0"
+  }
+}
