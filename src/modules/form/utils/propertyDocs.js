@@ -4,10 +4,9 @@
  * 1. 基础属性
  * 2. 顶部按钮属性
  * 3. 检索条件属性
- * 4. 表头配置属性（包括多选、拖拽、展开行）
+ * 4. 字段配置属性（列表、表单、详情统一管理）
  * 5. 操作列属性
- * 6. 抽屉表单属性
- * 7. 详情组件属性
+ * 6. 详情组件属性
  */
 
 export const propertyDocs = {
@@ -186,8 +185,17 @@ export const propertyDocs = {
     ]
   },
   headers: {
-    title: '📊 表头配置属性',
+    title: '📝 字段配置属性（列表、表单、详情统一管理）',
     properties: [
+      {
+        key: 'fields-unified',
+        name: 'fields (统一配置)',
+        description: '统一的字段配置数组，每个字段可标记适用场景（列表/表单/详情）。代码生成器会自动从fields中提取各场景的配置',
+        required: true,
+        type: 'Array',
+        example: 'fields: [{ prop: "name", label: "姓名", scenes: ["list", "form"], table: {...}, form: {...} }]',
+        enabledBy: null
+      },
       {
         key: 'handleSelectionChange',
         name: ':handleSelectionChange',
@@ -306,8 +314,18 @@ export const propertyDocs = {
     ]
   },
   drawer: {
-    title: '📝 抽屉表单属性（AddReuse 组件）',
+    title: '📝 表单和详情属性（由字段配置自动生成）',
     properties: [
+      {
+        key: 'auto-generated',
+        name: '自动生成说明',
+        description: '表单字段（AddReuse）和详情字段（SimpleDetail）配置会根据"字段配置"中标记的 scenes 自动生成。勾选 form 的字段会出现在新增/编辑表单中，勾选 detail 的字段会在详情页展示',
+        required: false,
+        type: 'Info',
+        example: '在字段配置中，勾选 scenes 为 ["form"] 即可让该字段出现在表单中',
+        enabledBy: null,
+        configLabel: null
+      },
       {
         key: 'drawer-visible',
         name: 'v-model:visible',
@@ -315,131 +333,26 @@ export const propertyDocs = {
         required: true,
         type: 'Boolean',
         example: 'v-model:visible="drawerVisible"',
-        enabledBy: 'hasDrawerForm',
-        configLabel: '是否需要抽屉表单'
+        enabledBy: null,
+        configLabel: null
       },
       {
         key: 'form-config',
         name: ':form-config',
-        description: '表单字段配置数组，定义表单的所有字段及其属性（类型、校验规则、选项等）',
+        description: '表单字段配置数组（自动从fields中提取 scenes 包含 "form" 的字段）',
         required: true,
         type: 'Array',
         example: ':form-config="drawerConfig.formConfig"',
-        enabledBy: 'hasDrawerForm',
-        configLabel: '是否需要抽屉表单'
-      },
-      {
-        key: 'form-data',
-        name: ':form-data',
-        description: '表单数据对象，包含所有字段的值，新增时为初始值，编辑时填充当前行数据',
-        required: true,
-        type: 'Object',
-        example: ':form-data="drawerConfig.formData"',
-        enabledBy: 'hasDrawerForm',
-        configLabel: '是否需要抽屉表单'
-      },
-      {
-        key: 'mode',
-        name: ':mode',
-        description: '表单模式：add(新增)/edit(编辑)/detail(详情)，不同模式下表单字段的可编辑状态不同',
-        required: false,
-        type: 'String',
-        example: ':mode="drawerConfig.mode"',
-        enabledBy: 'hasDrawerForm',
-        configLabel: '是否需要抽屉表单'
-      },
-      {
-        key: 'title',
-        name: ':title',
-        description: '抽屉标题，通常根据模式动态设置（如"新增用户"、"编辑用户"）',
-        required: false,
-        type: 'String',
-        example: ':title="drawerConfig.title"',
-        enabledBy: 'hasDrawerForm',
-        configLabel: '是否需要抽屉表单'
-      },
-      {
-        key: 'on-confirm',
-        name: ':on-confirm',
-        description: '确认按钮点击回调，参数为表单数据，需在此处理新增/编辑的业务逻辑和接口调用',
-        required: true,
-        type: 'Function',
-        example: ':on-confirm="drawerConfig.handleConfirm"',
-        enabledBy: 'hasDrawerForm',
-        configLabel: '是否需要抽屉表单'
-      },
-      {
-        key: 'on-cancel',
-        name: ':on-cancel',
-        description: '取消按钮点击回调，用于关闭抽屉前的额外处理（如确认是否放弃修改）',
-        required: false,
-        type: 'Function',
-        example: ':on-cancel="drawerConfig.handleCancel"',
-        enabledBy: 'hasDrawerForm',
-        configLabel: '是否需要抽屉表单'
-      },
-      {
-        key: 'confirm-button-text',
-        name: 'confirm-button-text',
-        description: '确认按钮显示文字，可自定义（如"保存"、"提交"、"确定"）',
-        required: false,
-        type: 'String',
-        example: 'confirm-button-text="确定"',
-        enabledBy: 'hasDrawerForm',
-        configLabel: '是否需要抽屉表单'
-      },
-      {
-        key: 'cancel-button-text',
-        name: 'cancel-button-text',
-        description: '取消按钮显示文字，可自定义',
-        required: false,
-        type: 'String',
-        example: 'cancel-button-text="取消"',
-        enabledBy: 'hasDrawerForm',
-        configLabel: '是否需要抽屉表单'
-      }
-    ]
-  },
-  detail: {
-    title: '📄 详情组件属性（SimpleDetail 组件）',
-    properties: [
-      {
-        key: 'detail-ref',
-        name: 'ref="detailRef"',
-        description: '详情组件引用，用于在代码中调用 show 方法显示详情',
-        required: true,
-        type: 'Ref',
-        example: 'ref="detailRef"',
-        enabledBy: 'hasDetailAction',
-        configLabel: '详情按钮'
-      },
-      {
-        key: 'detail-title',
-        name: 'title',
-        description: '详情弹窗标题',
-        required: false,
-        type: 'String',
-        example: 'title="详情"',
-        enabledBy: 'hasDetailAction',
-        configLabel: '详情按钮'
+        enabledBy: null,
+        configLabel: null
       },
       {
         key: 'detail-options',
         name: ':options',
-        description: '详情字段配置数组，通常直接使用表头配置（tableConfig.headers），展示所有字段信息',
+        description: '详情字段配置数组，默认使用 tableConfig.headers（即列表字段）',
         required: true,
         type: 'Array',
         example: ':options="tableConfig.headers"',
-        enabledBy: 'hasDetailAction',
-        configLabel: '详情按钮'
-      },
-      {
-        key: 'detail-show-method',
-        name: 'detailRef.value.show(row)',
-        description: '显示详情的方法调用，参数为行数据，通常在 handleRowAction 中调用',
-        required: false,
-        type: 'Method',
-        example: 'detailRef.value.show(row)',
         enabledBy: 'hasDetailAction',
         configLabel: '详情按钮'
       }

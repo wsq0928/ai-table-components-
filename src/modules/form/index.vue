@@ -73,15 +73,15 @@
           <SearchFieldsConfig v-model="config" />
         </el-collapse-item>
 
-        <!-- 表头配置 -->
-        <el-collapse-item name="headers">
+        <!-- 字段配置（统一管理列表、表单、详情） -->
+        <el-collapse-item name="fields">
           <template #title>
-            <span>📊 表头配置 <el-tag
+            <span>📝 字段配置 <el-tag
                 size="small"
                 type="warning"
-              >{{ config.headers.length }}个</el-tag></span>
+              >{{ config.fields.length }}个字段</el-tag></span>
           </template>
-          <HeadersConfig v-model="config" />
+          <FieldsConfig v-model="config" />
         </el-collapse-item>
 
         <!-- 操作列配置 -->
@@ -93,17 +93,6 @@
               >{{ getActionsCount() }}个</el-tag></span>
           </template>
           <ActionsConfig v-model="config" />
-        </el-collapse-item>
-
-        <!-- 抽屉表单配置 -->
-        <el-collapse-item name="drawer">
-          <template #title>
-            <span>📝 抽屉表单 <el-tag
-                size="small"
-                type="primary"
-              >{{ config.drawerFormFields.length }}个字段</el-tag></span>
-          </template>
-          <DrawerFormConfig v-model="config" />
         </el-collapse-item>
       </el-collapse>
     </el-card>
@@ -143,9 +132,8 @@ import { ElMessage } from "element-plus"
 import { Promotion, Reading, Document } from '@element-plus/icons-vue'
 import ButtonConfig from "./components/ButtonConfig.vue"
 import SearchFieldsConfig from "./components/SearchFieldsConfig.vue"
-import HeadersConfig from "./components/HeadersConfig.vue"
+import FieldsConfig from "./components/FieldsConfig.vue"
 import ActionsConfig from "./components/ActionsConfig.vue"
-import DrawerFormConfig from "./components/DrawerFormConfig.vue"
 import PropertyDocs from "./components/PropertyDocs.vue"
 import GuideContent from "./components/GuideContent.vue"
 import CodeDrawer from "./components/CodeDrawer.vue"
@@ -163,23 +151,21 @@ const config = reactive({
   draggable: false,
   expandable: false,
   searchFields: [],
-  headers: [],
+  // 统一的字段配置（替代原来的 headers 和 drawerFormFields）
+  fields: [],
   hasRowActions: true,
   rowActionsWidth: null,
   rowActionsFixed: "right",
   hasDetailAction: true,
   hasEditAction: true,
-  rowActions: [],
-  // 抽屉表单
-  hasDrawerForm: false,
-  drawerFormFields: []
+  rowActions: []
 })
 
 const showCodeDrawer = ref(false)
 const showPropertyDrawer = ref(false)
 const showGuideDrawer = ref(false)
 const generatedCode = ref("")
-const activeCollapse = ref(["buttons", "search", "headers", "actions", "drawer"])
+const activeCollapse = ref(["buttons", "search", "fields", "actions"])
 
 // 计算按钮数量
 const getButtonCount = () => {
@@ -200,14 +186,18 @@ const getActionsCount = () => {
 }
 
 const generateCode = () => {
-  if (config.headers.length === 0) {
-    ElMessage.warning("请至少添加一个表头")
+  if (config.fields.length === 0) {
+    ElMessage.warning("请至少添加一个字段")
     return
   }
-  if (config.hasDrawerForm && config.drawerFormFields.length === 0) {
-    ElMessage.warning("请至少添加一个表单字段")
+
+  // 检查是否有字段适用于列表
+  const hasListFields = config.fields.some(f => f.scenes.includes('list'))
+  if (!hasListFields) {
+    ElMessage.warning("请至少配置一个适用于列表的字段")
     return
   }
+
   generatedCode.value = generateCompleteVueCode(config)
   showCodeDrawer.value = true
 }

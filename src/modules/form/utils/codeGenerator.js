@@ -9,11 +9,63 @@
  * @returns {String} 生成的代码
  */
 export function generateCompleteVueCode(config) {
-  const template = generateTemplate(config)
-  const script = generateScript(config)
+  // 从统一字段配置中提取各部分配置
+  const extractedConfig = extractFieldsConfig(config)
+  
+  const template = generateTemplate(extractedConfig)
+  const script = generateScript(extractedConfig)
   const style = generateStyle()
   
   return template + script + style
+}
+
+/**
+ * 从统一字段配置中提取各组件所需的配置
+ * @param {Object} config - 原始配置
+ * @returns {Object} 提取后的配置
+ */
+function extractFieldsConfig(config) {
+  const extracted = { ...config }
+  
+  // 1. 提取列表字段配置（适用于 AiTableModules 的 headers）
+  extracted.headers = config.fields
+    .filter(f => f.scenes.includes('list'))
+    .map(f => ({
+      prop: f.prop,
+      label: f.label,
+      ...f.table,
+      // 如果有枚举配置，需要转换格式
+      dict: f.table.useDict && f.table.dictItems ? f.table.dictItems : undefined
+    }))
+    .map(header => {
+      // 清理不需要的属性
+      const cleaned = { ...header }
+      delete cleaned.useDict
+      delete cleaned.dictItems
+      delete cleaned.useSlot
+      if (!cleaned.dict || cleaned.dict.length === 0) {
+        delete cleaned.dict
+      }
+      if (!cleaned.slotName) {
+        delete cleaned.slotName
+      }
+      return cleaned
+    })
+  
+  // 2. 提取表单字段配置（适用于 AddReuse 的 formConfig）
+  const formFields = config.fields.filter(f => f.scenes.includes('form'))
+  extracted.drawerFormFields = formFields.map(f => ({
+    prop: f.prop,
+    label: f.label,
+    ...f.form
+  }))
+  extracted.hasDrawerForm = formFields.length > 0
+  
+  // 3. 详情字段配置（适用于 SimpleDetail 的 options）
+  // SimpleDetail 使用 headers，所以我们需要为详情字段也生成类似的结构
+  // 但在生成代码时，我们会使用 headers 来作为 detailOptions
+  
+  return extracted
 }
 
 /**
@@ -48,7 +100,7 @@ function generateTemplate(config) {
 
   const detailComponent = (config.hasRowActions && config.hasDetailAction)
     ? `\n\n    <!-- 详情组件 -->
-    <!-- 如需修改详情请重新复制此数组，并修改组件绑定数据 -->
+    <!-- 详情使用与列表相同的字段配置 -->
     <SimpleDetail
       ref="detailRef"
       title="详情"
@@ -227,7 +279,7 @@ function generateHeadersCode(config) {
         parts.push(`,\n      align: "${header.align}"`)
       if (header.fixed) parts.push(`,\n      fixed: "${header.fixed}"`)
       if (header.sortable) parts.push(",\n      sortable: true")
-      if (header.tooltip) parts.push(",\n      tooltip: true")
+      // tooltip 默认为 true，不需要写出来
       if (header.multiTooltips) parts.push(",\n      multiTooltips: true")
 
       if (header.useDict && header.dictItems && header.dictItems.length > 0) {
