@@ -16,6 +16,7 @@
       :handlePageChange="tableConfig.handlePageChange"
       :handleSizeChange="tableConfig.handleSizeChange"
       :handleRowAction="tableConfig.handleRowAction"
+      :handleSelectionChange="tableConfig.handleSelectionChange"
       :height="tableConfig.height"
     >
     </AiTableModules>
@@ -56,14 +57,37 @@ const tableConfig = reactive({
   data: [
     {
       id: 1,
-      name: "示例名称"
+      name: "示例姓名",
+      title: "示例标题",
+      status: "示例状态",
+      department: "示例部门",
+      phone: "示例手机号"
     }
   ],
 
   headers: [
     {
-      prop: "name", label: "名称",
-      width: 150
+      prop: "name", label: "姓名",
+      width: 120
+    },
+    {
+      prop: "title", label: "标题",
+      width: 200
+    },
+    {
+      prop: "status", label: "状态",
+      width: 100,
+      align: "center"
+    },
+    {
+      prop: "department", label: "部门",
+      width: 150,
+      align: "center"
+    },
+    {
+      prop: "phone", label: "手机号",
+      width: 130,
+      align: "center"
     }
   ],
 
@@ -83,7 +107,47 @@ const tableConfig = reactive({
   rowActionsFixed: "right",
 
   searchFields: [
-
+    {
+      prop: "name",
+      label: "姓名",
+      type: "input",
+      placeholder: "请输入姓名"
+    },
+    {
+      prop: "title",
+      label: "标题",
+      type: "input",
+      placeholder: "请输入标题"
+    },
+    {
+      prop: "status",
+      label: "状态",
+      type: "select",
+      placeholder: "请选择状态"
+      ,
+      options: [
+        { label: "启用", value: 1 },
+        { label: "禁用", value: 0 }
+      ]
+    },
+    {
+      prop: "department",
+      label: "部门",
+      type: "select",
+      placeholder: "请选择部门"
+      ,
+      options: [
+        { label: "技术部", value: "tech" },
+        { label: "产品部", value: "product" },
+        { label: "运营部", value: "operation" }
+      ]
+    },
+    {
+      prop: "phone",
+      label: "手机号",
+      type: "input",
+      placeholder: "请输入手机号"
+    }
   ],
 
   handleSearch: (params) => {
@@ -139,6 +203,11 @@ const tableConfig = reactive({
     }
     ElMessage.success(`${actionKey}：${row.name}`)
     // TODO: 在这里添加实际的行操作逻辑
+  },
+
+  handleSelectionChange: (selection) => {
+    console.log("选中行变化:", selection)
+    // TODO: 在这里处理选中的数据
   }
 })
 
@@ -150,14 +219,44 @@ const drawerConfig = reactive({
 
   formConfig: [
     {
-      prop: "name", label: "名称", type: "input",
+      prop: "name", label: "姓名", type: "input",
+      placeholder: "请输入姓名",
       required: true,
+      maxlength: 20,
       validator: "name"
+    },
+    {
+      prop: "title", label: "标题", type: "input",
+      placeholder: "请输入标题",
+      required: true,
+      maxlength: 50
+    },
+    {
+      prop: "status", label: "状态", type: "radio",
+      required: true, options: [{ label: "启用", value: 1 },
+      { label: "禁用", value: 0 }]
+    },
+    {
+      prop: "department", label: "部门", type: "select",
+      placeholder: "请选择部门",
+      required: true, options: [{ label: "技术部", value: "tech" },
+      { label: "产品部", value: "product" },
+      { label: "运营部", value: "operation" }]
+    },
+    {
+      prop: "phone", label: "手机号", type: "input",
+      placeholder: "请输入手机号",
+      required: true,
+      validator: "phone"
     }
   ],
 
   formData: reactive({
-    name: ""
+    name: "",
+    title: "",
+    status: "",
+    department: "",
+    phone: ""
   }),
 
   handleConfirm: async (data) => {

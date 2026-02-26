@@ -1,56 +1,68 @@
 <template>
   <div class="form-generator">
-    <el-card class="config-card">
-      <template #header>
-        <div class="card-header">
-          <div class="header-left">
-            <span class="header-title">列表页面配置生成器</span>
-            <el-input
-              v-model="config.pageName"
-              placeholder="请输入页面名称（例如：用户管理）"
-              style="width: 300px;"
-              clearable
-            />
-          </div>
-          <div class="header-buttons">
-            <el-button
-              type="primary"
-              size="large"
-              @click="generateCode"
-            >
-              <el-icon>
-                <Promotion />
-              </el-icon>
-              生成代码
-            </el-button>
-            <el-button
-              type="success"
-              size="large"
-              @click="showPropertyDrawer = true"
-            >
-              <el-icon>
-                <Reading />
-              </el-icon>
-              属性说明
-            </el-button>
-            <el-button
-              type="info"
-              size="large"
-              @click="showGuideDrawer = true"
-            >
-              <el-icon>
-                <Document />
-              </el-icon>
-              使用指南
-            </el-button>
-          </div>
-        </div>
-      </template>
+    <!-- 顶部操作栏 -->
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <span class="page-title">列表页面配置生成器</span>
+        <el-input
+          v-model="config.pageName"
+          placeholder="请输入页面名称（例如：用户管理）"
+          style="width: 280px;"
+          clearable
+        />
+      </div>
+      <div class="top-bar-right">
+        <el-button
+          :type="showPreview ? 'info' : 'primary'"
+          @click="showPreview = !showPreview"
+        >
+          <el-icon>
+            <View />
+          </el-icon>
+          {{ showPreview ? '隐藏预览' : '显示预览' }}
+        </el-button>
+        <el-button
+          :type="showDocSidebar ? 'info' : 'success'"
+          @click="showDocSidebar = !showDocSidebar"
+        >
+          <el-icon>
+            <Reading />
+          </el-icon>
+          {{ showDocSidebar ? '隐藏文档' : '组件文档' }}
+        </el-button>
+        <el-button
+          type="primary"
+          @click="generateCode"
+        >
+          <el-icon>
+            <Promotion />
+          </el-icon>
+          生成代码
+        </el-button>
+        <el-button
+          type="info"
+          @click="showGuideDrawer = true"
+        >
+          <el-icon>
+            <Document />
+          </el-icon>
+          使用指南
+        </el-button>
+      </div>
+    </div>
 
-      <el-collapse
-        v-model="activeCollapse"
-        class="config-collapse"
+    <!-- 主内容区：左右分栏 -->
+    <div class="main-container">
+      <!-- 左侧配置区 -->
+      <div
+        class="config-panel"
+        :class="{ 'with-preview': showPreview }"
       >
+        <el-card class="config-card">
+          <el-collapse
+            v-model="activeCollapse"
+            class="config-collapse"
+          >
         <!-- 顶部按钮配置 -->
         <el-collapse-item name="buttons">
           <template #title>
@@ -62,18 +74,7 @@
           <ButtonConfig v-model="config" />
         </el-collapse-item>
 
-        <!-- 检索条件配置 -->
-        <el-collapse-item name="search">
-          <template #title>
-            <span>🔍 检索条件 <el-tag
-                size="small"
-                type="success"
-              >{{ config.searchFields.length }}个</el-tag></span>
-          </template>
-          <SearchFieldsConfig v-model="config" />
-        </el-collapse-item>
-
-        <!-- 字段配置（统一管理列表、表单、详情） -->
+        <!-- 字段配置（统一管理列表、表单、检索、详情） -->
         <el-collapse-item name="fields">
           <template #title>
             <span>📝 字段配置 <el-tag
@@ -84,18 +85,43 @@
           <FieldsConfig v-model="config" />
         </el-collapse-item>
 
-        <!-- 操作列配置 -->
-        <el-collapse-item name="actions">
-          <template #title>
-            <span>⚙️ 操作列 <el-tag
-                size="small"
-                type="danger"
-              >{{ getActionsCount() }}个</el-tag></span>
-          </template>
-          <ActionsConfig v-model="config" />
-        </el-collapse-item>
-      </el-collapse>
-    </el-card>
+            <!-- 操作列配置 -->
+            <el-collapse-item name="actions">
+              <template #title>
+                <span>⚙️ 操作列 <el-tag
+                    size="small"
+                    type="danger"
+                  >{{ getActionsCount() }}个</el-tag></span>
+              </template>
+              <ActionsConfig v-model="config" />
+            </el-collapse-item>
+          </el-collapse>
+        </el-card>
+      </div>
+
+      <!-- 右侧预览区 -->
+      <transition name="slide-left">
+        <div
+          v-show="showPreview"
+          class="preview-panel"
+        >
+          <LivePreview
+            :config="config"
+            @add-field="handleAddField"
+          />
+        </div>
+      </transition>
+
+      <!-- 文档侧边栏 -->
+      <transition name="slide-right">
+        <div
+          v-show="showDocSidebar"
+          class="doc-sidebar"
+        >
+          <DocumentSidebar @close="showDocSidebar = false" />
+        </div>
+      </transition>
+    </div>
 
     <!-- 代码生成抽屉 -->
     <CodeDrawer
@@ -129,14 +155,15 @@
 <script setup>
 import { reactive, ref } from "vue"
 import { ElMessage } from "element-plus"
-import { Promotion, Reading, Document } from '@element-plus/icons-vue'
+import { Promotion, Reading, Document, View } from '@element-plus/icons-vue'
 import ButtonConfig from "./components/ButtonConfig.vue"
-import SearchFieldsConfig from "./components/SearchFieldsConfig.vue"
 import FieldsConfig from "./components/FieldsConfig.vue"
 import ActionsConfig from "./components/ActionsConfig.vue"
 import PropertyDocs from "./components/PropertyDocs.vue"
 import GuideContent from "./components/GuideContent.vue"
 import CodeDrawer from "./components/CodeDrawer.vue"
+import LivePreview from "./components/LivePreview.vue"
+import DocumentSidebar from "./components/DocumentSidebar.vue"
 import { generateCompleteVueCode } from "./utils/codeGenerator"
 
 const config = reactive({
@@ -150,8 +177,7 @@ const config = reactive({
   hasSelection: false,
   draggable: false,
   expandable: false,
-  searchFields: [],
-  // 统一的字段配置（替代原来的 headers 和 drawerFormFields）
+  // 统一的字段配置（替代原来的 headers、drawerFormFields 和 searchFields）
   fields: [],
   hasRowActions: true,
   rowActionsWidth: null,
@@ -164,8 +190,22 @@ const config = reactive({
 const showCodeDrawer = ref(false)
 const showPropertyDrawer = ref(false)
 const showGuideDrawer = ref(false)
+const showPreview = ref(true) // 默认显示预览
+const showDocSidebar = ref(false) // 文档侧边栏
 const generatedCode = ref("")
-const activeCollapse = ref(["buttons", "search", "fields", "actions"])
+const activeCollapse = ref(["buttons", "fields", "actions"])
+
+// 添加字段（从预览区触发）
+const handleAddField = () => {
+  // 滚动到字段配置区域
+  activeCollapse.value = ["fields"]
+  setTimeout(() => {
+    const fieldsSection = document.querySelector('.config-collapse')
+    if (fieldsSection) {
+      fieldsSection.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }, 100)
+}
 
 // 计算按钮数量
 const getButtonCount = () => {
@@ -206,15 +246,65 @@ const generateCode = () => {
 
 <style scoped>
 .form-generator {
-  padding: 20px;
   height: 100%;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
   background-color: #f5f5f5;
+  overflow: hidden;
+}
+
+/* 顶部操作栏 */
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  background: #fff;
+  border-bottom: 1px solid #e4e7ed;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+  flex-shrink: 0;
+}
+
+.top-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.page-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #303133;
+  white-space: nowrap;
+}
+
+.top-bar-right {
+  display: flex;
+  gap: 12px;
+}
+
+/* 主内容区 */
+.main-container {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+.config-panel {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  transition: all 0.3s;
+  min-width: 400px;
+}
+
+.config-panel.with-preview {
+  flex: 0 0 50%;
+  max-width: 50%;
 }
 
 .config-card {
-  max-width: 1200px;
-  margin: 0 auto;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
 }
 
 .card-header {
@@ -282,5 +372,55 @@ const generateCode = () => {
 .config-collapse :deep(.el-card:hover) {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   transform: translateY(-2px);
+}
+
+/* 预览面板 */
+.preview-panel {
+  flex: 0 0 50%;
+  max-width: 50%;
+  border-left: 1px solid #e4e7ed;
+  overflow: hidden;
+}
+
+/* 动画 */
+.slide-left-enter-active,
+.slide-left-leave-active {
+  transition: all 0.3s ease;
+}
+
+.slide-left-enter-from {
+  opacity: 0;
+  transform: translateX(50px);
+}
+
+.slide-left-leave-to {
+  opacity: 0;
+  transform: translateX(50px);
+}
+
+/* 文档侧边栏 */
+.doc-sidebar {
+  flex: 0 0 400px;
+  width: 400px;
+  border-left: 1px solid #e4e7ed;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: -2px 0 8px rgba(0, 0, 0, 0.08);
+}
+
+/* 文档侧边栏动画 */
+.slide-right-enter-active,
+.slide-right-leave-active {
+  transition: all 0.3s ease;
+}
+
+.slide-right-enter-from {
+  opacity: 0;
+  transform: translateX(50px);
+}
+
+.slide-right-leave-to {
+  opacity: 0;
+  transform: translateX(50px);
 }
 </style>

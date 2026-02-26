@@ -14,6 +14,7 @@
             :min="100"
             :max="500"
             placeholder="自动计算"
+            style="width: 100%"
           />
         </el-form-item>
         <el-form-item label="操作列固定">
@@ -93,8 +94,8 @@
                 @click="removeRowAction(index)"
               >删除</el-button>
             </el-form>
-            </el-card>
-          </div>
+          </el-card>
+        </div>
 
         <!-- 添加按钮放在最下面 -->
         <div style="margin-top: 12px; text-align: center;">

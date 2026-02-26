@@ -22,13 +22,26 @@
  * - 身份证号校验：validator: validators.idCard（示例：110101199001011234）通过
  * - 银行卡号校验：validator: validators.bankCard（示例：6222021234567890123）通过
  * - 邮政编码校验：validator: validators.postalCode（示例：100000）通过
- * - MAC地址校验：validator: validators.macAddress（示例：00:1A:2B:3C:4D:5E）通过
+ * - MAC地址校验：validator: validators.mac（示例：00:1A:2B:3C:4D:5E）通过
  * - 中文姓名校验：validator: validators.chineseName（示例：张三）通过
  * - 英文姓名校验：validator: validators.englishName（示例：John-Doe）通过
  * - 密码强度校验：validator: validators.strongPassword（示例：Aa123456!  至少8位，包含大小写字母、数字、特殊字符）通过
  * - 纯数字校验：validator: validators.digitsOnly（示例："123456"）通过
  * - 纯字母校验：validator: validators.lettersOnly（示例："abcXYZ"）通过
  * - 纯中文校验：validator: validators.chineseOnly（示例：中文测试）通过
+ * - 用户名校验：validator: validators.username（示例：admin123）通过
+ * - 编码校验：validator: validators.code（示例：USER_CODE_001）通过
+ * - 域名校验：validator: validators.domain（示例：example.com）通过
+ * - 正整数校验：validator: validators.positiveInt（示例：123）通过
+ * - 非负整数校验：validator: validators.nonNegativeInt（示例：0）通过
+ * - 金额校验：validator: validators.amount（示例：99.99）通过
+ * - 百分比校验：validator: validators.percentage（示例：99.5）通过
+ * - 版本号校验：validator: validators.version（示例：1.0.0）通过
+ * - 十六进制颜色：validator: validators.hexColor（示例：#FFFFFF）通过
+ * - IP地址校验(简化)：validator: validators.ip（示例：192.168.1.1）通过
+ * - 端口号校验(简化)：validator: validators.port（示例：8080）通过
+ * - Windows路径：validator: validators.windowsPath（示例：C:\Users\Admin）通过
+ * - Linux路径：validator: validators.linuxPath（示例：/home/user）通过
  * - 起始值（数字）：validator: validators.startValue
  * - 结束值（>起始值）：validator: (r,v,cb)=>validators.endValue(r,v,cb, form.startValue) 第四参传入起始值本身
  * - 起始IP（IPv4）：validator: validators.startIP
@@ -146,6 +159,39 @@ export const REGEX = {
 
   // 纯中文校验
   CHINESE_ONLY: /^[\u4e00-\u9fa5]+$/,
+
+  // 用户名校验（字母开头，4-16位字母数字下划线）
+  USERNAME: /^[a-zA-Z][a-zA-Z0-9_]{3,15}$/,
+
+  // 编码校验（大写字母、数字、下划线或横杠）
+  CODE: /^[A-Z0-9_-]{2,30}$/,
+
+  // 域名校验
+  DOMAIN: /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9][a-z0-9-]{0,61}[a-z0-9]$/i,
+
+  // 正整数校验
+  POSITIVE_INT: /^[1-9]\d*$/,
+
+  // 非负整数校验（包含0）
+  NON_NEGATIVE_INT: /^(0|[1-9]\d*)$/,
+
+  // 金额校验（最多2位小数）
+  AMOUNT: /^(0|[1-9]\d*)(\.\d{1,2})?$/,
+
+  // 百分比校验（0-100，最多2位小数）
+  PERCENTAGE: /^(100(\.0{1,2})?|[1-9]?\d(\.\d{1,2})?)$/,
+
+  // 版本号校验（x.x.x格式）
+  VERSION: /^v?\d+\.\d+\.\d+$/,
+
+  // 十六进制颜色值
+  HEX_COLOR: /^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})$/,
+
+  // Windows路径校验
+  WINDOWS_PATH: /^[a-zA-Z]:(\\[\w\s-]+)+$/,
+
+  // Linux路径校验
+  LINUX_PATH: /^\/([a-zA-Z0-9_-]+\/?)*$/,
 };
 
 // 校验函数集合
@@ -625,6 +671,96 @@ export const validators = {
   },
 
   /**
+   * 用户名校验
+   * @param {string} value - 待校验的用户名
+   * @returns {boolean} 是否为有效的用户名
+   */
+  isValidUsername(value) {
+    if (!value || typeof value !== "string") return false;
+    return REGEX.USERNAME.test(value.trim());
+  },
+
+  /**
+   * 编码校验
+   * @param {string} value - 待校验的编码
+   * @returns {boolean} 是否为有效的编码
+   */
+  isValidCode(value) {
+    if (!value || typeof value !== "string") return false;
+    return REGEX.CODE.test(value.trim());
+  },
+
+  /**
+   * 域名校验
+   * @param {string} value - 待校验的域名
+   * @returns {boolean} 是否为有效的域名
+   */
+  isValidDomain(value) {
+    if (!value || typeof value !== "string") return false;
+    return REGEX.DOMAIN.test(value.trim());
+  },
+
+  /**
+   * 正整数校验
+   * @param {string|number} value - 待校验的数值
+   * @returns {boolean} 是否为正整数
+   */
+  isValidPositiveInt(value) {
+    if (value === "" || value === null || value === undefined) return false;
+    return REGEX.POSITIVE_INT.test(String(value).trim());
+  },
+
+  /**
+   * 非负整数校验
+   * @param {string|number} value - 待校验的数值
+   * @returns {boolean} 是否为非负整数
+   */
+  isValidNonNegativeInt(value) {
+    if (value === "" || value === null || value === undefined) return false;
+    return REGEX.NON_NEGATIVE_INT.test(String(value).trim());
+  },
+
+  /**
+   * 金额校验
+   * @param {string|number} value - 待校验的金额
+   * @returns {boolean} 是否为有效金额
+   */
+  isValidAmount(value) {
+    if (value === "" || value === null || value === undefined) return false;
+    return REGEX.AMOUNT.test(String(value).trim());
+  },
+
+  /**
+   * 百分比校验
+   * @param {string|number} value - 待校验的百分比
+   * @returns {boolean} 是否为有效百分比
+   */
+  isValidPercentage(value) {
+    if (value === "" || value === null || value === undefined) return false;
+    return REGEX.PERCENTAGE.test(String(value).trim());
+  },
+
+  /**
+   * 版本号校验
+   * @param {string} value - 待校验的版本号
+   * @returns {boolean} 是否为有效版本号
+   */
+  isValidVersion(value) {
+    if (!value || typeof value !== "string") return false;
+    return REGEX.VERSION.test(value.trim());
+  },
+
+  /**
+   * 十六进制颜色值校验
+   * @param {string} value - 待校验的颜色值
+   * @returns {boolean} 是否为有效的十六进制颜色值
+   */
+  isValidHexColor(value) {
+    if (!value || typeof value !== "string") return false;
+    return REGEX.HEX_COLOR.test(value.trim());
+  },
+
+  /**
    * 数组形式的IP地址校验（用于Element Plus表单校验）
    * @param {Object} rule - Element Plus校验规则对象
    * @param {Array} value - IP地址数组
@@ -939,6 +1075,191 @@ export const validators = {
     if (!value) return callback();
     if (!validators.isChineseOnly(value))
       return callback(new Error("只能输入中文字符"));
+    return callback();
+  },
+
+  /**
+   * 用户名校验（用于Element Plus表单校验）
+   * @param {Object} rule - Element Plus校验规则对象
+   * @param {string} value - 用户名值
+   * @param {Function} callback - Element Plus回调函数
+   */
+  username(rule, value, callback) {
+    if (!value) return callback();
+    if (!validators.isValidUsername(value))
+      return callback(new Error("用户名需字母开头，4-16位字母数字下划线"));
+    return callback();
+  },
+
+  /**
+   * 编码校验（用于Element Plus表单校验）
+   * @param {Object} rule - Element Plus校验规则对象
+   * @param {string} value - 编码值
+   * @param {Function} callback - Element Plus回调函数
+   */
+  code(rule, value, callback) {
+    if (!value) return callback();
+    if (!validators.isValidCode(value))
+      return callback(new Error("请输入大写字母、数字、下划线或横杠(2-30位)"));
+    return callback();
+  },
+
+  /**
+   * 域名校验（用于Element Plus表单校验）
+   * @param {Object} rule - Element Plus校验规则对象
+   * @param {string} value - 域名值
+   * @param {Function} callback - Element Plus回调函数
+   */
+  domain(rule, value, callback) {
+    if (!value) return callback();
+    if (!validators.isValidDomain(value))
+      return callback(new Error("请输入有效的域名"));
+    return callback();
+  },
+
+  /**
+   * 正整数校验（用于Element Plus表单校验）
+   * @param {Object} rule - Element Plus校验规则对象
+   * @param {string|number} value - 数值
+   * @param {Function} callback - Element Plus回调函数
+   */
+  positiveInt(rule, value, callback) {
+    if (value === "" || value === null || value === undefined) return callback();
+    if (!validators.isValidPositiveInt(value))
+      return callback(new Error("请输入正整数"));
+    return callback();
+  },
+
+  /**
+   * 非负整数校验（用于Element Plus表单校验）
+   * @param {Object} rule - Element Plus校验规则对象
+   * @param {string|number} value - 数值
+   * @param {Function} callback - Element Plus回调函数
+   */
+  nonNegativeInt(rule, value, callback) {
+    if (value === "" || value === null || value === undefined) return callback();
+    if (!validators.isValidNonNegativeInt(value))
+      return callback(new Error("请输入非负整数"));
+    return callback();
+  },
+
+  /**
+   * 金额校验（用于Element Plus表单校验）
+   * @param {Object} rule - Element Plus校验规则对象
+   * @param {string|number} value - 金额值
+   * @param {Function} callback - Element Plus回调函数
+   */
+  amount(rule, value, callback) {
+    if (value === "" || value === null || value === undefined) return callback();
+    if (!validators.isValidAmount(value))
+      return callback(new Error("请输入有效的金额(最多2位小数)"));
+    return callback();
+  },
+
+  /**
+   * 百分比校验（用于Element Plus表单校验）
+   * @param {Object} rule - Element Plus校验规则对象
+   * @param {string|number} value - 百分比值
+   * @param {Function} callback - Element Plus回调函数
+   */
+  percentage(rule, value, callback) {
+    if (value === "" || value === null || value === undefined) return callback();
+    if (!validators.isValidPercentage(value))
+      return callback(new Error("请输入0-100之间的百分比(最多2位小数)"));
+    return callback();
+  },
+
+  /**
+   * 版本号校验（用于Element Plus表单校验）
+   * @param {Object} rule - Element Plus校验规则对象
+   * @param {string} value - 版本号值
+   * @param {Function} callback - Element Plus回调函数
+   */
+  version(rule, value, callback) {
+    if (!value) return callback();
+    if (!validators.isValidVersion(value))
+      return callback(new Error("请输入有效的版本号(如: 1.0.0 或 v1.0.0)"));
+    return callback();
+  },
+
+  /**
+   * 十六进制颜色值校验（用于Element Plus表单校验）
+   * @param {Object} rule - Element Plus校验规则对象
+   * @param {string} value - 颜色值
+   * @param {Function} callback - Element Plus回调函数
+   */
+  hexColor(rule, value, callback) {
+    if (!value) return callback();
+    if (!validators.isValidHexColor(value))
+      return callback(new Error("请输入有效的十六进制颜色值(如: #FFFFFF)"));
+    return callback();
+  },
+
+  /**
+   * 端口号校验（简化版，用于Element Plus表单校验）
+   * @param {Object} rule - Element Plus校验规则对象
+   * @param {string|number} value - 端口号值
+   * @param {Function} callback - Element Plus回调函数
+   */
+  port(rule, value, callback) {
+    if (value === "" || value === null || value === undefined) return callback();
+    if (typeof value === "string" && /^0\d+$/.test(value.trim())) {
+      return callback(new Error("端口不允许前导零"));
+    }
+    if (!validators.isValidPort(value))
+      return callback(new Error("请输入有效的端口号(1-65535)"));
+    return callback();
+  },
+
+  /**
+   * IP地址校验（简化版，用于Element Plus表单校验）
+   * @param {Object} rule - Element Plus校验规则对象
+   * @param {string} value - IP地址值
+   * @param {Function} callback - Element Plus回调函数
+   */
+  ip(rule, value, callback) {
+    if (!value) return callback();
+    if (!validators.isValidIP(value))
+      return callback(new Error("请输入有效的IP地址"));
+    return callback();
+  },
+
+  /**
+   * MAC地址校验（简化版，用于Element Plus表单校验）
+   * @param {Object} rule - Element Plus校验规则对象
+   * @param {string} value - MAC地址值
+   * @param {Function} callback - Element Plus回调函数
+   */
+  mac(rule, value, callback) {
+    if (!value) return callback();
+    if (!validators.isValidMacAddress(value))
+      return callback(new Error("请输入有效的MAC地址"));
+    return callback();
+  },
+
+  /**
+   * Windows路径校验（用于Element Plus表单校验）
+   * @param {Object} rule - Element Plus校验规则对象
+   * @param {string} value - 路径值
+   * @param {Function} callback - Element Plus回调函数
+   */
+  windowsPath(rule, value, callback) {
+    if (!value) return callback();
+    if (!REGEX.WINDOWS_PATH.test(value.trim()))
+      return callback(new Error("请输入有效的Windows文件路径"));
+    return callback();
+  },
+
+  /**
+   * Linux路径校验（用于Element Plus表单校验）
+   * @param {Object} rule - Element Plus校验规则对象
+   * @param {string} value - 路径值
+   * @param {Function} callback - Element Plus回调函数
+   */
+  linuxPath(rule, value, callback) {
+    if (!value) return callback();
+    if (!REGEX.LINUX_PATH.test(value.trim()))
+      return callback(new Error("请输入有效的Linux路径"));
     return callback();
   },
 

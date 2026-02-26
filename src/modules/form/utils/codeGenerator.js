@@ -61,7 +61,18 @@ function extractFieldsConfig(config) {
   }))
   extracted.hasDrawerForm = formFields.length > 0
   
-  // 3. 详情字段配置（适用于 SimpleDetail 的 options）
+  // 3. 提取检索字段配置（适用于 SearchForm 的 searchFields）
+  extracted.searchFields = config.fields
+    .filter(f => f.scenes.includes('search'))
+    .map(f => ({
+      prop: f.prop,
+      label: f.label,
+      type: f.search.type,
+      placeholder: f.search.placeholder || `请${f.search.type === 'select' ? '选择' : '输入'}${f.label}`,
+      options: f.search.options || []
+    }))
+  
+  // 4. 详情字段配置（适用于 SimpleDetail 的 options）
   // SimpleDetail 使用 headers，所以我们需要为详情字段也生成类似的结构
   // 但在生成代码时，我们会使用 headers 来作为 detailOptions
   
